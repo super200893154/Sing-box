@@ -1,8 +1,9 @@
 #!/bin/sh
 # eooce/sing-box 的 nodejs 版有几个坑，这里统一在容器内兜住：
 # 1) 只 spawn 一次 sbsh，进程死了不会自己起来 -> 外层 while 循环重启；
-# 2) 订阅 path 带 ?ed=2560，sing-box 内核客户端（实测 1.14.9）会 404 -> 去掉 early-data；
-# 3) sbsh 偶发解析不到 argo 域名，订阅里 host/sni 为空 -> 从容器日志抓 trycloudflare 域名回填。
+# 2) 订阅 path 带 ?ed=2560，sing-box / honk 等客户端会 404 -> 去掉 early-data；
+# 3) sbsh 写的 vmess scy 是 none，honk（dae 系）只认 auto / aes-128-gcm，会直接拒收节点 -> 改成 auto；
+# 4) sbsh 偶发解析不到 argo 域名，订阅里 host/sni 为空 -> 从容器日志抓 trycloudflare 域名回填。
 # 订阅是 base64("vmess://" + base64(JSON)) 双层编码，所有改动都在内层 JSON 上做。
 
 fix_sub() {
@@ -27,6 +28,7 @@ try {
         if (mm) argo = mm[1];
       } catch (e) {}
       const obj = JSON.parse(json);
+      if (obj.scy === "none") { obj.scy = "auto"; changed = true; }
       if (argo && obj.host !== argo) { obj.host = argo; obj.sni = argo; changed = true; }
       if (changed) {
         const fixed = "vmess://" + Buffer.from(JSON.stringify(obj), "utf8").toString("base64");

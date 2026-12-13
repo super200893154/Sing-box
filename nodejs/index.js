@@ -88,23 +88,7 @@ function downloadFile(url, destPath) {
 // HTTP
 const server = http.createServer(async (req, res) => {
   try {
-    if (req.url === '/') {
-      const filePath = path.join(__dirname, 'index.html');
-      if (fs.existsSync(filePath)) {
-        const data = fs.readFileSync(filePath, 'utf8');
-        res.writeHead(200, { 'Content-Type': 'text/html' });
-        res.end(data);
-      } else {
-        res.writeHead(200, { 'Content-Type': 'text/html' });
-        res.end(`
-          <html>
-            <body>
-              <h3>Server is Running</h3>
-            </body>
-          </html>
-        `);
-      }
-    } else if (req.url === `/${SUB_PATH}`) {
+    if (req.url === `/${SUB_PATH}`) {
       const subPath = path.join(config.FILE_PATH, 'sub.txt');
       if (fs.existsSync(subPath)) {
         const data = fs.readFileSync(subPath, 'utf8');
@@ -113,15 +97,6 @@ const server = http.createServer(async (req, res) => {
       } else {
         res.writeHead(404);
         res.end('sub.txt not found yet.');
-      }
-    } else if (req.url === '/ps') {
-      try {
-        const output = execSync('ps aux', { encoding: 'utf8', maxBuffer: 1024 * 1024 });
-        res.writeHead(200, { 'Content-Type': 'text/plain' });
-        res.end(output);
-      } catch (err) {
-        res.writeHead(500);
-        res.end(`Error: ${err.message}`);
       }
     } else {
       res.writeHead(404);
