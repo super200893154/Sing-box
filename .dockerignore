@@ -2,7 +2,8 @@ go/
 java/
 php/
 python/
-*.sh
+sb*.sh
+sing-box.sh
 .git
 .github
 README.md
