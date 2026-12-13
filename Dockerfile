@@ -7,10 +7,11 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY nodejs/index.js /app/index.js
-RUN chmod -R 777 /app
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod -R 777 /app && chmod +x /entrypoint.sh
 
 ENV PORT=3000
 ENV FILE_PATH=/app/.npm
 EXPOSE 3000
 
-CMD ["sh", "-c", "while true; do node /app/index.js; echo '[supervisor] restarting in 10s'; sleep 10; done"]
+CMD ["/entrypoint.sh"]
