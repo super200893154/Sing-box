@@ -1,0 +1,9 @@
+go/
+java/
+php/
+python/
+*.sh
+.git
+.github
+README.md
+LICENSE
