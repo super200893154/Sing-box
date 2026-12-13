@@ -1,8 +1,9 @@
 FROM node:22-bookworm-slim
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl tar gzip unzip procps \
- && rm -rf /var/lib/apt/lists/*
+ && apt-get install -y --no-install-recommends ca-certificates curl procps \
+ && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man \
+           /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 WORKDIR /app
 COPY nodejs/index.js /app/index.js
